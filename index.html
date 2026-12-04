@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rishabh Bhardwaj – AI security, multi-agent systems and neural networks</title>
+<meta name="description" content="Undergraduate researcher at BITS Pilani working on adversarial learning, multi-agent systems, voice AI and neural networks.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F4F9;--surf:#FFFFFF;--ink:#0B0D1A;--mid:#586080;--line:#D8DBEA;
+  --acc:#5B3FE0;--adv:#D6304F;--def:#0A8F7F;
+  --disp:"Unbounded","Arial Black",Arial,sans-serif;--sans:"Manrope","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#05060D;--surf:#0D1020;--ink:#EEF0FF;--mid:#9AA1C4;--line:#1D2340;--acc:#A596FF;--adv:#FF5C7C;--def:#3DE0C8;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#05060D;--surf:#0D1020;--ink:#EEF0FF;--mid:#9AA1C4;--line:#1D2340;--acc:#A596FF;--adv:#FF5C7C;--def:#3DE0C8;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--acc);text-underline-offset:3px}
+a:focus-visible,button:focus-visible,input:focus-visible,canvas:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.wrap{max-width:74rem;margin:0 auto;padding:0 1.5rem}
+h1,h2,h3{font-family:var(--disp);font-weight:500;margin:0}
+
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;padding-top:env(safe-area-inset-top,0px)}
+.nav{background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;justify-content:space-between;align-items:center;height:4rem}
+.nav b{font:700 1.1rem var(--disp)}
+.nav a{margin-left:1.6rem;color:var(--mid);text-decoration:none;font-size:.92rem}
+.nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:flex-end;overflow:hidden}
+#net{position:absolute;inset:0;width:100%;height:100%}
+.hero .wrap{position:relative;width:100%;padding-bottom:4.5rem;pointer-events:none}
+.hero a,.hero button{pointer-events:auto}
+h1{font:700 clamp(2.5rem,7.6vw,6.6rem)/1.02 var(--disp);letter-spacing:-.04em}
+.role{font:500 clamp(1.1rem,2.6vw,1.8rem) var(--disp);margin:1.4rem 0 .8rem;min-height:2.4em;letter-spacing:-.02em}
+.role span{color:var(--acc);transition:opacity .3s}
+.lede{max-width:34rem;color:var(--mid);margin:0 0 1.8rem;font-size:1.08rem}
+.btn{display:inline-block;margin:0 .7rem .6rem 0;padding:.85rem 1.6rem;border-radius:999px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:500;background:color-mix(in srgb,var(--bg) 60%,transparent);backdrop-filter:blur(6px)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.hint{position:absolute;right:1.5rem;bottom:1.4rem;color:var(--mid);font-size:.8rem;pointer-events:none}
+
+.marq{border-block:1px solid var(--line);overflow:hidden;white-space:nowrap;padding:1rem 0}
+.marq div{display:inline-block;animation:mq 38s linear infinite;font:500 1.05rem var(--disp);color:var(--mid)}
+.marq i{display:inline-block;width:.5rem;height:.5rem;background:var(--acc);transform:rotate(45deg);margin:0 1.6rem .12rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+section{padding:6rem 0 0}
+h2.s{font-size:clamp(1.9rem,4.6vw,3.4rem);line-height:1.05;letter-spacing:-.03em;margin-bottom:.9rem}
+.lead{color:var(--mid);max-width:38rem;margin:0 0 2.4rem}
+
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:1rem}
+.tile{position:relative;background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:1.6rem;overflow:hidden;
+  --mx:50%;--my:0%;opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.tile.in{opacity:1;transform:none}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(420px circle at var(--mx) var(--my),color-mix(in srgb,var(--acc) 16%,transparent),transparent 60%);pointer-events:none}
+.tile>*{position:relative}
+.t1{grid-column:span 7}.t2{grid-column:span 5}.t3{grid-column:span 5}.t4{grid-column:span 4}.t5{grid-column:span 3}
+.tile h3{font-size:1.45rem;line-height:1.15;letter-spacing:-.02em;margin-bottom:.3rem}
+.when{color:var(--mid);font-size:.85rem;margin:0 0 .9rem}
+.tile p{margin:0 0 .8rem;font-size:.96rem}
+.tile p.sm{color:var(--mid);font-size:.8rem;margin:.5rem 0 0}
+.tag{display:inline-block;padding:.12rem .7rem;border-radius:999px;font-size:.78rem;border:1px solid currentColor;margin-bottom:.8rem}
+.tag.a{color:var(--adv)}.tag.d{color:var(--def)}.tag.n{color:var(--acc)}
+#cv{display:block;width:100%;aspect-ratio:3/2;border-radius:12px;cursor:grab;touch-action:none;background:var(--bg);margin-top:.6rem}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.2rem;margin:.8rem 0 .2rem;font-size:.9rem}
+.ctl input[type=range]{accent-color:var(--acc);width:8rem;vertical-align:middle}
+.ctl button,.seg button{font:500 .88rem var(--sans);cursor:pointer;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:.4rem 1rem}
+.ctl button.p,.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.seg{display:flex;flex-wrap:wrap;gap:.4rem}
+#res,#agr{min-height:2.9rem;font-weight:500;font-size:.92rem;margin:.5rem 0 0}
+.m{color:var(--adv)}.b{color:var(--def)}
+.bars{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;height:7rem;align-items:end;position:relative;border-bottom:1px solid var(--line);margin:.8rem 0 .3rem}
+.bars div{background:var(--acc);opacity:.75;border-radius:4px 4px 0 0;transition:height .3s;min-height:3px}
+.bars div.liar{background:var(--adv);opacity:1}
+.bars div.cut{opacity:.18}
+.bars hr{position:absolute;left:0;right:0;margin:0;border:0;border-top:2px dashed var(--def);transition:bottom .3s}
+#wv{display:block;width:100%;height:5rem;margin:.4rem 0 .8rem}
+.pipe{display:flex;gap:.4rem;flex-wrap:wrap;font:500 .8rem var(--disp)}
+.pipe span{padding:.35rem .7rem;border:1px solid var(--line);border-radius:8px;transition:all .25s;color:var(--mid)}
+.pipe span.on{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.num{font:700 clamp(1.7rem,2.8vw,2.3rem)/1 var(--disp);letter-spacing:-.04em;color:var(--acc)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0 0;padding:0;list-style:none}
+.nums li{font-size:.8rem;color:var(--mid)}
+
+.pills{display:flex;flex-wrap:wrap;gap:.6rem}
+.pills span{padding:.5rem 1.1rem;border:1px solid var(--line);border-radius:999px;background:var(--surf);font-size:.92rem}
+.pills h3{width:100%;font-size:1rem;margin:1.4rem 0 .2rem;color:var(--mid)}
+.edu{color:var(--mid);margin-top:2.4rem;max-width:44rem}
+.contact{padding:8rem 0 3rem}
+.contact h2{font-size:clamp(2.2rem,7.6vw,6rem);line-height:1;letter-spacing:-.045em;margin-bottom:1.8rem}
+.contact a.mail{font:500 clamp(1rem,3vw,1.9rem) var(--disp);word-break:break-all}
+.contact ul{list-style:none;padding:0;margin:1.4rem 0 0;display:flex;gap:1.8rem}
+footer{padding:1.5rem 0 3rem;color:var(--mid);font-size:.88rem;border-top:1px solid var(--line)}
+.theme{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+.split{display:grid;grid-template-columns:5fr 7fr;gap:2.2rem;align-items:start}
+.split.rev{grid-template-columns:7fr 5fr}.split.rev .txt{order:2}
+.tile.wide{grid-column:span 12}
+.xyz{margin:1rem 0 0;padding:0;list-style:none}
+.xyz li{position:relative;padding-left:1.2rem;margin-bottom:.85rem;font-size:.97rem;line-height:1.55}
+.xyz li::before{content:"";position:absolute;left:0;top:.6em;width:.42rem;height:.42rem;border-radius:2px;background:var(--acc);transform:rotate(45deg)}
+.xyz b{font-weight:700}.xyz .y{color:var(--acc);font-weight:500}
+.key{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;font-size:.88rem;color:var(--mid);margin:0 0 1.6rem}
+.key b{color:var(--ink)}.key i{font-style:normal;color:var(--acc);font-weight:500}
+.stage{background:color-mix(in srgb,var(--bg) 72%,transparent);border:1px solid var(--line);border-radius:16px;padding:.8rem}
+.stage canvas{display:block;width:100%;border-radius:10px}
+.stage .ctl{margin:.7rem .1rem .1rem}
+.ctl button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.capt{color:var(--mid);font-size:.8rem;margin:.55rem .1rem 0}
+.ro{font-weight:500;font-size:.92rem;min-height:2.9rem;margin:.6rem .1rem 0}
+#mfg,#mas{aspect-ratio:16/11}#vb{aspect-ratio:16/8}#tr{aspect-ratio:16/10}#rf{aspect-ratio:16/12;display:block;width:100%;margin-top:.6rem}#pkc{aspect-ratio:16/4;margin-top:.5rem}
+.fp{display:flex;gap:3px;align-items:flex-end;height:44px;margin-top:.5rem}
+.fp span{flex:1;background:var(--acc);border-radius:2px 2px 0 0;transition:height .45s,background .3s}
+.fp.mask span{background:var(--def)}
+.fpl{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mid);margin-top:.3rem}
+.cnnrow{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.cnnrow figure{margin:0}
+.cnnrow canvas{aspect-ratio:1;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.cnnrow figcaption{font-size:.78rem;color:var(--mid);margin-top:.3rem}
+.cnncalc{display:flex;align-items:center;gap:.7rem;margin:.8rem 0 .2rem;flex-wrap:wrap}
+.g3{display:grid;grid-template-columns:repeat(3,2.6rem);gap:2px}
+.g3 span{height:2.1rem;display:flex;align-items:center;justify-content:center;font:500 .74rem var(--sans);border-radius:4px;background:var(--surf);border:1px solid var(--line)}
+#cres{font:700 1.3rem var(--disp);color:var(--acc)}
+.roll{display:flex;gap:4px;margin:1.2rem 0 .5rem}
+.roll i{flex:1;height:2.2rem;border-radius:5px;background:var(--line);transition:background .35s}
+.roll i.tr{background:var(--def)}.roll i.te{background:var(--adv)}
+.tbl{width:100%;border-collapse:collapse;font-size:.85rem;margin:.6rem 0 0}
+.tbl th,.tbl td{text-align:right;padding:.3rem .4rem;border-top:1px solid var(--line)}
+.tbl th:first-child,.tbl td:first-child{text-align:left}.tbl th{color:var(--mid);font-weight:500;border-top:0}
+.cards{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0}
+.pc{width:3.3rem;height:4.6rem;border-radius:9px;background:var(--surf);border:1.5px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 1.2rem/1.1 var(--disp);animation:flip .45s}
+.pc.red{color:var(--adv)}.pc.empty{background:none;border-style:dashed;animation:none}
+.pc small{font-size:1.2rem}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.eqbig{font:700 clamp(2.2rem,5vw,3.2rem)/1 var(--disp);color:var(--acc)}
+.eqbar{position:relative;height:12px;background:var(--line);border-radius:6px;margin:.8rem 0 .3rem}
+.eqbar i{position:absolute;left:0;top:0;bottom:0;background:var(--def);border-radius:6px;transition:width .15s}
+.eqbar u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--adv);text-decoration:none}
+.prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:30;background:linear-gradient(90deg,var(--acc),var(--adv))}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(55% 60% at 72% 42%,color-mix(in srgb,var(--acc) 20%,transparent),transparent 70%),radial-gradient(30% 35% at 95% 90%,color-mix(in srgb,var(--adv) 16%,transparent),transparent 70%)}
+h1{background:linear-gradient(100deg,var(--ink) 35%,var(--acc) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:.22em;margin-bottom:-.1em}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.stats div{padding:2.2rem 1.2rem;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0;padding-left:0}
+.stats .num{font-size:clamp(2rem,4.6vw,3.4rem);display:block}
+.stats span.l{color:var(--mid);font-size:.88rem}
+.map{display:block;width:100%;max-width:46rem;margin:0 auto;overflow:visible}
+.map .e{fill:none;stroke:var(--mid);stroke-width:1.6;opacity:.25;transition:opacity .3s,stroke .3s}
+.map .e.on{opacity:1;stroke:var(--acc);stroke-dasharray:6 8;animation:fl 1s linear infinite}
+@keyframes fl{to{stroke-dashoffset:-14}}
+.map g{cursor:pointer;transition:opacity .3s}
+.map g.dim{opacity:.25}
+.map rect{fill:var(--surf);stroke:var(--line);stroke-width:1.5;transition:fill .3s,stroke .3s}
+.map .pj rect{stroke:var(--acc)}
+.map g.hot rect{fill:var(--acc);stroke:var(--acc)}
+.map text{fill:var(--ink);font:500 21px var(--sans);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.map g.hot text{fill:var(--bg)}
+#mapcap{text-align:center;color:var(--mid);min-height:3.4rem;max-width:36rem;margin:1.2rem auto 0}
+.cur{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border:1.5px solid var(--acc);border-radius:50%;pointer-events:none;z-index:40;transition:width .2s,height .2s,margin .2s,background .2s}
+.cur.big{width:60px;height:60px;margin:-30px 0 0 -30px;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.btn{transition:transform .2s}
+@media (max-width:900px){
+  #mas{aspect-ratio:1/1.05}#vb{aspect-ratio:16/10}
+  .stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0;padding-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
+  .t1,.t2,.t3,.t4,.t5{grid-column:span 12}.split,.split.rev{grid-template-columns:1fr}.split.rev .txt{order:0}
+  .nav a:nth-child(n+2){display:none}
+  .hint{display:none}
+}
+@media (max-width:900px){#rf{aspect-ratio:1/1.05}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.marq div{animation:none}.tile{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<nav class="nav" aria-label="Sections"><div class="wrap"><b>RB</b><div><a href="#work">Work</a><a href="#markets">Markets</a><a href="#poker">Poker</a><a href="#stack">Stack</a><a href="#contact">Contact</a></div></div></nav>
+
+<header class="hero" id="top">
+  <canvas id="net" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h1 id="name" aria-label="Rishabh Bhardwaj">Rishabh<br>Bhardwaj</h1>
+    <p class="role">I research <span id="role">adversarial learning</span></p>
+    <p class="lede">Undergraduate researcher at BITS Pilani. I attack neural networks to understand them, and study how groups of AI agents stay honest.</p>
+    <a class="btn p" href="#work">Explore the work</a><a class="btn" href="mailto:f20250792@hyderabad.bits-pilani.ac.in">Email me</a>
+  </div>
+  <p class="hint">Click the network to send an adversarial perturbation through it.</p>
+</header>
+
+<div class="marq" aria-hidden="true"><div id="mq"></div></div>
+
+<main class="wrap">
+<div class="stats">
+  <div><span class="num" data-to="9.17" data-dec="2" data-suf="">0</span><span class="l">CGPA at BITS Pilani</span></div>
+  <div><span class="num" data-to="3" data-dec="0" data-suf="">0</span><span class="l">research projects since Aug 2026</span></div>
+  <div><span class="num" data-to="78.35" data-dec="2" data-suf="%">0</span><span class="l">CNN test accuracy, from scratch</span></div>
+  <div><span class="num" data-to="59.8" data-dec="1" data-suf="%">0</span><span class="l">forecast accuracy on unseen races</span></div>
+</div>
+<section id="work">
+  <h2 class="s">Research you can poke at</h2>
+  <p class="lead">Every project has a small live model that shows the idea. They are toys I built to explain the concepts, not my research code.</p>
+  <p class="key"><span>Each bullet reads:</span><b>Accomplished X</b><i>as measured by Y</i><span>by doing Z</span></p>
+  <div class="bento">
+
+  <article class="tile wide"><div class="split">
+    <div class="txt"><span class="tag a">AI security</span><h3>Hamiltonian Mean Field Games and adversarial learning</h3><p class="when">Aug – Oct 2026 · with Prof. Aneesh Chivukula, BITS Pilani</p>
+      <ul class="xyz">
+        <li><b>Reproduced a Hamiltonian Mean Field Game framework for adversarial learning</b>, <span class="y">recovering its baseline results</span>, by rebuilding its computational pipeline end to end.</li>
+        <li><b>Worked through the optimization theory</b>, <span class="y">covering Nash equilibria and differential equations</span>, by studying the Hamiltonian’s role in the framework.</li>
+        <li><b>Investigated attacker strategies in a latent-space attack on binary malware detection</b>, <span class="y">to compare attack effectiveness</span>, by developing a new attacker strategy.</li>
+      </ul></div>
+    <div class="stage"><canvas id="mfg" role="img" aria-label="Population of malware samples pressing against an adaptive detector boundary"></canvas>
+      <div class="ctl"><label>Attacker budget <input id="mfgA" type="range" min="0" max="100" value="60"></label><label>Defender adaptation <input id="mfgD" type="range" min="0" max="100" value="50"></label><button type="button" id="mfgR">Reset</button></div>
+      <div class="ro" id="mfgro"></div>
+      <p class="capt">A mean-field toy: 220 malware samples (coral) press against a boundary that keeps re-fitting between them and benign files (teal). Thin tethers show the cost of each perturbation. Hollow rings have evaded.</p></div>
+  </div></article>
+
+  <article class="tile wide"><div class="split rev">
+    <div class="txt"><span class="tag d">Multi-agent systems</span><h3>Robust cooperation under reward misreporting</h3><p class="when">Nov 2026 – present · with Prof. Jayati Deshmukh, BITS Pilani</p>
+      <ul class="xyz">
+        <li><b>Proposed a study of when agents gain by misreporting rewards in DRIVE</b>, <span class="y">measured by how those reports shift cooperation as rewards change</span>, by designing honest-versus-dishonest reporting experiments.</li>
+        <li><b>Planned tests of three safeguards</b> (report clipping, robust aggregation, occasional audits), <span class="y">measured against honest-reporting baselines</span>, by reproducing DRIVE in small repeated games.</li>
+      </ul></div>
+    <div class="stage"><canvas id="mas" role="img" aria-label="Sixteen agents report rewards to a coordinator; liars steal resources from honest agents"></canvas>
+      <div class="ctl"><div class="seg" id="masMode" role="group" aria-label="Safeguard"><button type="button" aria-pressed="true" data-m="none">No safeguard</button><button type="button" aria-pressed="false" data-m="clip">Clip reports</button><button type="button" aria-pressed="false" data-m="shrink">Shrink to median</button><button type="button" aria-pressed="false" data-m="audit">Audit 25%</button></div></div>
+      <div class="ctl"><label>Lie size <input id="masL" type="range" min="15" max="40" value="25"></label><button type="button" id="masI">Inject 3 liars</button><button type="button" id="masSk">Skip 20 rounds</button><button type="button" id="masR">Reset</button></div>
+      <div class="ro" id="masro"></div>
+      <p class="capt">Teal rings are honest agents, coral stars are liars. Packets show reports flowing in and resources flowing out; coral shards are resources taken from short-changed honest agents. Agents copy richer neighbours, so lying spreads whenever it pays.</p></div>
+  </div></article>
+
+  <article class="tile wide"><div class="split">
+    <div class="txt"><span class="tag n">Speech and voice AI</span><h3>Real-time speech and voice AI</h3><p class="when">Sep – Nov 2026 · with a PhD research scholar</p>
+      <ul class="xyz">
+        <li><b>Mapped streaming voice-AI architectures end to end</b>, <span class="y">from voice activity and turn detection through STT, LLM inference and TTS to speech-to-speech</span>, by studying each stage with a PhD research scholar.</li>
+        <li><b>Compared cascaded STT–LLM–TTS with speech-to-speech systems</b>, <span class="y">measured by latency, concurrency, interruption handling and speaker privacy</span>, by analyzing each architecture’s trade-offs.</li>
+        <li><b>Analyzed streaming voice anonymization with StreamVoiceAnon</b>, <span class="y">focused on the latency–privacy trade-off</span>, by examining neural audio codecs and causal processing.</li>
+      </ul></div>
+    <div class="stage"><canvas id="vb" role="img" aria-label="Timeline of one voice agent turn"></canvas>
+      <div class="ctl"><div class="seg" id="vbArch" role="group" aria-label="Architecture"><button type="button" aria-pressed="true" data-a="casc">Cascaded STT→LLM→TTS</button><button type="button" aria-pressed="false" data-a="s2s">Speech-to-speech</button></div><button type="button" id="vbAnon" aria-pressed="false">Anonymize my voice</button></div>
+      <div class="ctl"><label>Concurrent calls <input id="vbN" type="range" min="1" max="60" value="1"> <b id="vbNv">1</b></label><button type="button" class="p" id="vbSpeak">Speak</button><button type="button" id="vbInt" disabled>Interrupt</button></div>
+      <div class="ro" id="vbro" aria-live="polite"></div>
+      <div class="fp" id="fp" aria-hidden="true"></div><div class="fpl"><span>What the server can learn about your voice</span><b id="fpt"></b></div>
+      <p class="capt">Illustrative timings in a toy model, not measurements. It runs in real time so you can feel the lag.</p></div>
+  </div></article>
+
+  <article class="tile wide"><div class="split rev">
+    <div class="txt"><span class="tag n">Neural networks</span><h3>Compact CNN, built from scratch</h3><p class="when">Python, PyTorch, Torchvision</p>
+      <ul class="xyz">
+        <li><b>Built a five-layer CNN from scratch for 10-class plant disease classification</b>, <span class="y">reaching 78.35% test accuracy and 77.28% macro F1 on 13,638 images</span>, by implementing and training it in PyTorch.</li>
+        <li><b>Diagnosed where the model fails</b>, <span class="y">using per-class precision and recall</span>, by reading confusion matrices and misclassified samples.</li>
+        <li><b>Quantified the accuracy–compute trade-off</b>, <span class="y">at 24.2K trainable parameters and 11.21M MACs per image</span>, by profiling the model for resource-constrained inference.</li>
+      </ul></div>
+    <div class="stage"><div class="cnnrow"><figure><canvas id="cnnIn" width="64" height="64" role="img" aria-label="Synthetic leaf with dark spots"></canvas><figcaption>Synthetic leaf. Hover to slide the 3×3 window.</figcaption></figure><figure><canvas id="cnnOut" role="img" aria-label="Feature map from the selected filter"></canvas><figcaption>Feature map after ReLU</figcaption></figure></div>
+      <div class="cnncalc"><div class="g3" id="cpatch"></div><span aria-hidden="true">⊙</span><div class="g3" id="ckern"></div><span aria-hidden="true">=</span><b id="cres">0.00</b></div>
+      <div class="ctl"><div class="seg" id="cnnK" role="group" aria-label="Filter"></div><div class="seg" id="cnnS" role="group" aria-label="Stride"><button type="button" aria-pressed="true" data-s="1">Stride 1</button><button type="button" aria-pressed="false" data-s="2">Stride 2</button></div></div>
+      <div class="ro" id="cnnro"></div>
+      <ul class="nums"><li><span class="num" data-to="78.35" data-dec="2" data-suf="%">0</span><br>test accuracy</li><li><span class="num" data-to="77.28" data-dec="2" data-suf="%">0</span><br>macro F1</li><li><span class="num" data-to="24.2" data-dec="1" data-suf="K">0</span><br>trainable parameters</li><li><span class="num" data-to="11.21" data-dec="2" data-suf="M">0</span><br>MACs per image</li></ul></div>
+  </div></article>
+
+  <article class="tile wide"><div class="split">
+    <div class="txt"><span class="tag n">Probabilistic ML</span><h3>Sequence forecasting on race data</h3><p class="when">Python, scikit-learn, FastF1</p>
+      <ul class="xyz">
+        <li><b>Built a probabilistic forecaster for a driver’s position 10 laps ahead across 10 classes</b>, <span class="y">at 59.8% average accuracy and 1.364 average log loss on unseen races</span>, by engineering features from telemetry, tyre, weather, race-state, driver and car-performance data.</li>
+        <li><b>Kept the evaluation honest</b>, <span class="y">through chronological multi-race validation on unseen races</span>, by designing leakage-aware features and benchmarking a calibrated Random Forest against simple baselines.</li>
+      </ul></div>
+    <div class="stage"><ul class="nums" style="margin:.4rem 0"><li><span class="num" data-to="59.8" data-dec="1" data-suf="%">0</span><br>average accuracy</li><li><span class="num" data-to="1.364" data-dec="3" data-suf="">0</span><br>average log loss</li></ul>
+      <div class="roll" id="roll" aria-hidden="true"></div>
+      <p class="capt">Rolling validation: train on past races (teal), test on the next one (coral), never peek forward.</p>
+      <canvas id="rf" role="img" aria-label="Synthetic race: position history for ten cars and a forecast of one car's position ten laps ahead"></canvas>
+      <div class="ctl"><button type="button" class="p" id="rfP">Play race</button><label>Lap <input id="rfL" type="range" min="5" max="46" value="20"> <b id="rfLv">20</b></label><label>Car <select id="rfC" style="font:inherit;background:var(--surf);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:.25rem .4rem"></select></label><button type="button" id="rfR" aria-pressed="false">Reveal what happened</button></div>
+      <div class="ro" id="rfro" aria-live="polite"></div>
+      <p class="capt">Synthetic 10-car race with tyre wear and pit stops, not real data. Drag the lap: the forecaster simulates the next 10 laps 300 times and shows how likely each finishing slot is.</p></div>
+  </div></article>
+  </div>
+</section>
+
+<section id="markets">
+  <h2 class="s">Trading bots and finance</h2>
+  <p class="lead">A sandbox on synthetic prices. Not financial advice.</p>
+  <div class="bento"><article class="tile wide"><div class="split">
+    <div class="txt"><span class="tag d">Quant sandbox</span><h3>Moving-average bot and the overfitting trap</h3><p class="when">JavaScript · interactive backtester</p>
+      <ul class="xyz">
+        <li><b>Built an interactive moving-average crossover backtester</b>, <span class="y">reporting return, max drawdown, trade count and cost drag</span>, by simulating regime-switching markets with transaction costs.</li>
+        <li><b>Demonstrated why in-sample results mislead</b>, <span class="y">by comparing a brute-force-tuned bot on its own market against fresh ones</span>, by applying the same out-of-sample discipline I use for race forecasting.</li>
+      </ul></div>
+    <div class="stage"><canvas id="tr" role="img" aria-label="Synthetic price chart with moving averages, bot positions and equity curve"></canvas>
+      <div class="ctl"><label>Fast MA <input id="trF" type="range" min="3" max="40" value="10"> <b id="trFv">10</b></label><label>Slow MA <input id="trS" type="range" min="10" max="120" value="40"> <b id="trSv">40</b></label><label>Cost (bps) <input id="trC" type="range" min="0" max="50" value="10"> <b id="trCv">10</b></label></div>
+      <div class="ctl"><button type="button" class="p" id="trT">Brute-force best settings</button><button type="button" id="trN">New market</button><button type="button" id="trB">Back to market 1</button></div>
+      <div id="trTbl"></div><div class="ro" id="trro" aria-live="polite"></div>
+      <p class="capt">Synthetic prices, not real data. Try: brute-force the best settings on market 1, then press New market.</p></div>
+  </div></article></div>
+</section>
+
+<section id="poker">
+  <h2 class="s">Poker and decisions under uncertainty</h2>
+  <p class="lead">Fake chips, real math.</p>
+  <div class="bento"><article class="tile wide"><div class="split rev">
+    <div class="txt"><span class="tag a">Game theory</span><h3>Monte Carlo equity and pot odds</h3><p class="when">JavaScript · hand evaluator and simulator</p>
+      <ul class="xyz">
+        <li><b>Built a Monte Carlo equity engine with its own hand evaluator</b>, <span class="y">showing a live confidence interval that tightens as simulations run</span>, by dealing thousands of random hands against 1 to 5 opponents.</li>
+        <li><b>Framed call-or-fold decisions as math</b>, <span class="y">by comparing simulated equity with the break-even equity from pot odds</span>, by turning bet size into a required win rate.</li>
+      </ul></div>
+    <div class="stage"><div class="cards" id="pkHero" aria-label="Your hole cards"></div><div class="cards" id="pkBoard" aria-label="Board"></div>
+      <div class="ctl"><button type="button" class="p" id="pkNew">New hand</button><button type="button" id="pkFlop">Flop</button><button type="button" id="pkTurn">Turn</button><button type="button" id="pkRiver">River</button><div class="seg" id="pkOpp" role="group" aria-label="Opponents"><button type="button" aria-pressed="false" data-n="1">1 opp</button><button type="button" aria-pressed="true" data-n="2">2 opps</button><button type="button" aria-pressed="false" data-n="3">3</button><button type="button" aria-pressed="false" data-n="5">5</button></div></div>
+      <div style="display:flex;align-items:baseline;gap:.8rem;margin-top:.6rem"><span class="eqbig" id="pkEq">…</span><span class="capt" id="pkCi"></span></div>
+      <div class="ro" id="pkHand" style="min-height:1.6rem"></div>
+      <div class="eqbar"><i id="pkFill" style="width:0"></i><u id="pkReq" style="left:33%"></u></div>
+      <canvas id="pkc" aria-hidden="true"></canvas>
+      <div class="ctl"><label>Bet to call, % of pot <input id="pkBet" type="range" min="10" max="200" value="50"> <b id="pkBetv">50%</b></label></div>
+      <div class="ro" id="pkV" aria-live="polite"></div>
+      <p class="capt">Opponents hold random cards. Green bar is your equity, the coral tick is the break-even equity for the price.</p></div>
+  </div></article></div>
+</section>
+
+<section id="fit">
+  <h2 class="s">How it fits together</h2>
+  <p class="lead">Different problems, one question: what happens to a learned system when someone is working against it, or reporting dishonestly to it. Hover or tap a project.</p>
+  <svg class="map" id="map" viewBox="0 0 600 520" role="img" aria-label="Map linking three research projects to the themes they share"></svg>
+  <p id="mapcap" aria-live="polite">Pick a project to see which ideas it touches.</p>
+</section>
+
+<section id="stack">
+  <h2 class="s">Stack</h2>
+  <div class="pills">
+    <h3>Machine learning</h3><span>Neural networks</span><span>CNNs</span><span>Transfer learning</span><span>Feature engineering</span><span>Probabilistic classification</span><span>Calibration</span><span>Model evaluation</span>
+    <h3>AI security and agents</h3><span>Adversarial learning</span><span>Mean field games</span><span>Game theory</span><span>Multi-agent systems</span><span>Numerical modeling</span>
+    <h3>Speech and voice</h3><span>Streaming STT-LLM-TTS</span><span>Speech-to-speech</span><span>Turn detection</span><span>Neural audio codecs</span><span>Speech anonymization</span>
+    <h3>Languages and tools</h3><span>Python</span><span>C</span><span>C++</span><span>PyTorch</span><span>Torchvision</span><span>scikit-learn</span><span>NumPy</span><span>Pandas</span><span>Matplotlib</span><span>Git</span><span>Jupyter</span><span>Colab</span><span>Streamlit</span>
+  </div>
+  <div class="edu"><b style="color:var(--ink);font-weight:500">Education</b>
+    <ul class="xyz" style="margin-top:.8rem">
+      <li>B.E. Electrical and Electronics Engineering, BITS Pilani, Hyderabad Campus</li>
+      <li>CGPA 9.17 / 10</li>
+      <li>Expected graduation: May 2029</li>
+      <li>Coursework: probability and statistics, linear algebra, calculus, discrete mathematics, programming fundamentals</li>
+    </ul></div>
+</section>
+
+<section id="contact" class="contact">
+  <h2>Let’s build AI that holds up.</h2>
+  <a class="mail" href="mailto:f20250792@hyderabad.bits-pilani.ac.in">f20250792@hyderabad.bits-pilani.ac.in</a>
+  <ul><li><a href="https://github.com/rishabh-b-27" rel="noopener">GitHub</a></li><li><a href="https://www.linkedin.com/in/rishabh-bhardwaj-346192326/" rel="noopener">LinkedIn</a></li></ul>
+</section>
+</main>
+<footer><div class="wrap">© 2026 Rishabh Bhardwaj. <button type="button" class="theme" id="theme">Switch light or dark</button></div></footer>
+
+<script>
+(function(){
+  var root=document.documentElement,$=function(s){return document.querySelector(s)},$$=function(s){return[].slice.call(document.querySelectorAll(s))};
+  var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches,col={};
+  function hex(v){v=v.trim().replace("#","");return[parseInt(v.substr(0,2),16),parseInt(v.substr(2,2),16),parseInt(v.substr(4,2),16)]}
+  function rgb(c,a){return"rgba("+c[0]+","+c[1]+","+c[2]+","+(a==null?1:a)+")"}
+  var hooks=[];
+  function colors(){var s=getComputedStyle(root);["bg","surf","ink","acc","adv","def"].forEach(function(k){col[k]=hex(s.getPropertyValue("--"+k))});hooks.forEach(function(f){f()})}
+  $("#theme").addEventListener("click",function(){var d=root.getAttribute("data-theme")==="dark"||(!root.getAttribute("data-theme")&&matchMedia("(prefers-color-scheme: dark)").matches);root.setAttribute("data-theme",d?"light":"dark")});
+  new MutationObserver(colors).observe(root,{attributes:true,attributeFilter:["data-theme"]});
+  colors();
+
+  /* marquee */
+  var T=["Adversarial learning","Multi-agent systems","Neural networks","AI security","Voice AI","Mean field games","Robust aggregation","Malware detection","Game theory","Speech anonymization","Trading bots","Poker equity","Quantitative finance"],h="";
+  for(var r=0;r<4;r++)T.forEach(function(t){h+=t+"<i></i>"});$("#mq").innerHTML=h;
+
+  /* decode the name, rotate the research focus */
+  var nm=$("#name"),final=["Rishabh","Bhardwaj"],G="01{}<>/#$%&*";
+  function decode(){var t0=performance.now(),dur=1500;
+    (function f(n){var p=Math.min(1,(n-t0)/dur),out=final.map(function(w,wi){var off=wi?7:0;return w.split("").map(function(c,i){return(p*15>off+i)?c:G[Math.floor(Math.random()*G.length)]}).join("")});
+      nm.innerHTML=out[0]+"<br>"+out[1];if(p<1)requestAnimationFrame(f)})(t0)}
+  if(!reduce)decode();
+  var roles=["adversarial learning","multi-agent systems","neural networks","AI security","voice AI","trading systems","poker and game theory"],ri=0,re=$("#role");
+  if(!reduce)setInterval(function(){re.style.opacity=0;setTimeout(function(){ri=(ri+1)%roles.length;re.textContent=roles[ri];re.style.opacity=1},300)},2600);
+
+  /* hero: 3-D neural field. Click sends an adversarial wave through it. */
+  var cv0=$("#net"),x0=cv0.getContext("2d"),hero=$("#top"),W0,H0,N=120,nodes=[],m={x:0,y:0},tm={x:0,y:0},t=0,waves=[];
+  (function(){var s=11;function r(){s=(s*16807)%2147483647;return s/2147483647*2-1}for(var i=0;i<N;i++)nodes.push({x:r(),y:r(),z:r(),h:0})})();
+  function size0(){var d=Math.min(devicePixelRatio||1,2);W0=cv0.clientWidth;H0=cv0.clientHeight;cv0.width=W0*d;cv0.height=H0*d;x0.setTransform(d,0,0,d,0,0)}
+  function frame(){
+    t+=.016;m.x+=(tm.x-m.x)*.05;m.y+=(tm.y-m.y)*.05;x0.clearRect(0,0,W0,H0);
+    var a=t*.09+m.x*.7,b=m.y*.4,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),wide=W0>800,cx=wide?W0*.7:W0*.5,cy=wide?H0*.46:H0*.3,R=Math.min(W0,H0)*(wide?.6:.42),P=[];
+    nodes.forEach(function(n){var x=n.x*ca+n.z*sa,z=-n.x*sa+n.z*ca,y=n.y*cb-z*sb,z2=n.y*sb+z*cb,s=1/(1.6-z2*.6);P.push({x:cx+x*R*s,y:cy+y*R*s,s:s,z:z2,X:x,Y:y,Z:z2,n:n})});
+    waves=waves.filter(function(w){return t-w.t<2.2});
+    P.forEach(function(p){waves.forEach(function(w){var d=Math.hypot(p.x-w.x,p.y-w.y),rad=(t-w.t)*520;if(Math.abs(d-rad)<46)p.n.h=1});p.n.h*=.93});
+    for(var i=0;i<N;i++)for(var j=i+1;j<N;j++){var A=P[i],B=P[j],d=Math.hypot(A.X-B.X,A.Y-B.Y,A.Z-B.Z);
+      if(d<.62){var al=(1-d/.62)*.5*((A.s+B.s)/2),hh=Math.max(A.n.h,B.n.h),c=hh>.12?col.adv:col.acc;x0.strokeStyle=rgb(c,al*(1+hh));x0.lineWidth=.7+hh;x0.beginPath();x0.moveTo(A.x,A.y);x0.lineTo(B.x,B.y);x0.stroke()}}
+    P.forEach(function(p){var c=p.n.h>.12?col.adv:col.acc;x0.fillStyle=rgb(c,.35+.65*p.s*.9);x0.beginPath();x0.arc(p.x,p.y,1.6+p.s*2.6+p.n.h*3,0,6.2832);x0.fill()});
+    waves.forEach(function(w){var k=(t-w.t)/2.2;x0.strokeStyle=rgb(col.adv,.55*(1-k));x0.lineWidth=1.5;x0.beginPath();x0.arc(w.x,w.y,(t-w.t)*520,0,6.2832);x0.stroke()});
+    if(!reduce)requestAnimationFrame(frame)}
+  hero.addEventListener("pointermove",function(e){var r=hero.getBoundingClientRect();tm.x=(e.clientX-r.left)/r.width*2-1;tm.y=(e.clientY-r.top)/r.height*2-1});
+  hero.addEventListener("pointerdown",function(e){if(e.target.closest("a,button"))return;var r=hero.getBoundingClientRect();waves.push({x:e.clientX-r.left,y:e.clientY-r.top,t:t});if(reduce)frame()});
+  addEventListener("resize",function(){size0();if(reduce)frame()});size0();frame();
+  setTimeout(function(){waves.push({x:W0*(W0>800?.7:.5),y:H0*.4,t:t})},1800);
+
+  /* progress bar, cursor ring, magnetic buttons */
+  var pg=$("#prog");addEventListener("scroll",function(){pg.style.width=(scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)*100)+"%"},{passive:true});
+  if(!reduce&&matchMedia("(pointer:fine)").matches){
+    var cur=document.createElement("div");cur.className="cur";document.body.appendChild(cur);var cx=-99,cy=-99,tx=-99,ty=-99;
+    addEventListener("pointermove",function(e){tx=e.clientX;ty=e.clientY;cur.classList.toggle("big",!!e.target.closest("a,button,canvas,.map g"))});
+    (function f(){cx+=(tx-cx)*.2;cy+=(ty-cy)*.2;cur.style.transform="translate("+cx+"px,"+cy+"px)";requestAnimationFrame(f)})();
+    $$(".btn").forEach(function(b){b.addEventListener("pointermove",function(e){var r=b.getBoundingClientRect();b.style.transform="translate("+((e.clientX-r.left-r.width/2)*.25)+"px,"+((e.clientY-r.top-r.height/2)*.25)+"px)"});b.addEventListener("pointerleave",function(){b.style.transform=""})})}
+
+  /* research map */
+  (function(){
+    var P=["Hamiltonian MFG","Reward misreporting","Voice AI","Trading bots","Poker"],Th=["Security","Game theory","Robustness","Privacy","Neural networks"],
+    E=[[0,0],[0,1],[0,4],[1,1],[1,2],[2,3],[2,2],[2,4],[3,2],[3,1],[4,1],[4,2]],
+    C=["Game-theoretic view of attackers and defenders, tested on a latent-space attack against a binary malware detector.","Strategic reporting in multi-agent systems, and safeguards (clipping, robust aggregation, audits) that keep cooperation robust.","Streaming speech models where latency and speaker privacy pull against each other.","Markets punish overfitting: tuned strategies need out-of-sample checks, the same discipline as my race forecasting.","Decisions under uncertainty against opponents: equity, pot odds and game-theoretic thinking."],
+    sv=$("#map"),NS="http://www.w3.org/2000/svg",els={p:[],t:[],e:[]};
+    function mk(n,a,par){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);(par||sv).appendChild(e);return e}
+    var py=[50,150,250,350,450],ty=[50,150,250,350,450];
+    E.forEach(function(e){els.e.push(mk("path",{"class":"e",d:"M260,"+py[e[0]]+" C330,"+py[e[0]]+" 330,"+ty[e[1]]+" 400,"+ty[e[1]]}))});
+    function node(x,y,w,h,t,cls){var g=mk("g",{"class":cls,tabindex:"0"});mk("rect",{x:x,y:y-h/2,width:w,height:h,rx:14},g);var tx=mk("text",{x:x+w/2,y:y},g);tx.textContent=t;return g}
+    P.forEach(function(t,i){var g=node(10,py[i],250,72,t,"pj");els.p.push(g);
+      ["pointerenter","focus","click"].forEach(function(ev){g.addEventListener(ev,function(){show(i)})});g.addEventListener("pointerleave",function(){if(matchMedia("(hover:hover)").matches)show(-1)})});
+    Th.forEach(function(t,i){els.t.push(node(400,ty[i],190,52,t,"th"))});
+    function show(i){
+      els.p.forEach(function(g,j){g.classList.toggle("hot",i===j);g.classList.toggle("dim",i>=0&&i!==j)});
+      var on={};E.forEach(function(e,k){var a=i>=0&&e[0]===i;els.e[k].classList.toggle("on",a);if(a)on[e[1]]=1});
+      els.t.forEach(function(g,j){g.classList.toggle("hot",!!on[j]);g.classList.toggle("dim",i>=0&&!on[j])});
+      $("#mapcap").textContent=i<0?"Pick a project to see which ideas it touches.":C[i]}
+  })();
+
+  /* tile reveal, glow and count-up */
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");$$(".num",e.target).forEach(count);io.unobserve(e.target)}})},{threshold:.15});
+  $$(".stats").forEach(function(el){io.observe(el)});
+  $$(".tile").forEach(function(el){io.observe(el);el.addEventListener("pointermove",function(e){var r=el.getBoundingClientRect();el.style.setProperty("--mx",(e.clientX-r.left)+"px");el.style.setProperty("--my",(e.clientY-r.top)+"px")})});
+  function count(el){var to=+el.dataset.to,dec=+el.dataset.dec,suf=el.dataset.suf,t0=performance.now(),D=reduce?0:1200;
+    (function f(n){var p=Math.min(1,(n-t0)/(D||1)),e=1-Math.pow(1-p,3);el.textContent=(to*e).toFixed(dec)+suf;if(p<1)requestAnimationFrame(f)})(t0)}
+
+    /* ===== shared helpers ===== */
+  function stage(cv,onSize,step){
+    var o={cv:cv,x:cv.getContext("2d"),W:0,H:0,vis:false,run:false};
+    function size(){var d=Math.min(devicePixelRatio||1,2);o.W=cv.clientWidth;o.H=cv.clientHeight;cv.width=o.W*d;cv.height=o.H*d;o.x.setTransform(d,0,0,d,0,0);if(onSize)onSize(o);if(!o.run)step(o)}
+    function loop(){if(!o.vis){o.run=false;return}o.run=true;step(o);requestAnimationFrame(loop)}
+    new IntersectionObserver(function(es){o.vis=es[0].isIntersecting;if(o.vis&&!o.run)loop()},{rootMargin:"100px"}).observe(cv);
+    addEventListener("resize",size);size();hooks.push(function(){step(o)});return o}
+  function cl(v,a,z){return Math.max(a,Math.min(z,v))}
+  function seg(sel,fn){$$(sel+" button").forEach(function(b){b.addEventListener("click",function(){$$(sel+" button").forEach(function(o){o.setAttribute("aria-pressed",String(o===b))});fn(b)})})}
+  function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
+  var FONT="500 11px Manrope,sans-serif";
+
+  /* ===== mean-field arena ===== */
+  (function(){
+    var cv=$("#mfg");if(!cv)return;
+    var N=220,M=130,mal,ben,b,A=.6,D=.5,hist,tt=0,fr=0,ro=$("#mfgro");
+    function gs(){return(Math.random()+Math.random()+Math.random()-1.5)*2}
+    function reset(){mal=[];ben=[];hist=[];b=.46;fr=0;
+      for(var i=0;i<N;i++){var x0=cl(.64+gs()*.09,.5,.95);mal.push({x0:x0,x:x0,y:.04+Math.random()*.92})}
+      for(i=0;i<M;i++)ben.push({x:cl(.26+gs()*.08,.05,.45),y:.04+Math.random()*.92})}
+    function line(y){return b+.03*Math.sin(y*7+tt*.9)}
+    function qt(a,p){var s=a.slice().sort(function(u,v){return u-v});return s[Math.floor(p*(s.length-1))]}
+    function phys(){
+      tt+=.016;fr++;var u=1.05*A,i;
+      for(i=0;i<N;i++){var m=mal[i],lx=line(m.y),p=m.x>lx-.012?u:u*.15;m.x=cl(m.x+(-p+3*(m.x0-m.x))*.016+(Math.random()-.5)*.004,.02,.98)}
+      if(fr%6===0){var t=(qt(mal.map(function(m){return m.x}),.1)+qt(ben.map(function(m){return m.x}),.9))/2;b=cl(b+(t-b)*(.15+1.6*D)*.1,.12,.8)}
+      if(fr%8===0){var d=0,f=0;mal.forEach(function(m){if(m.x>line(m.y))d++});ben.forEach(function(m){if(m.x>line(m.y))f++});
+        hist.push([d/N,f/M]);if(hist.length>150)hist.shift();
+        var dr=Math.round(d/N*100),fp=Math.round(f/M*100);
+        ro.innerHTML="Detected <span class=\""+(dr>70?"b":"m")+"\">"+dr+"%</span> of attackers, "+fp+"% of benign files flagged. "+(A<.15?"No pressure: the boundary sits between the clouds.":(dr<50?"Attackers are slipping through and the defender is chasing.":"The defender holds, at a cost in false alarms."))}
+    }
+    function draw(o){
+      var x=o.x,W=o.W,H=o.H,top=44,bot=58,mh=H-top-bot,i,k;
+      function X(v){return v*W}function Y(v){return top+v*mh}
+      x.clearRect(0,0,W,H);
+      var pts=[];for(k=0;k<=30;k++){var yy=k/30;pts.push([X(line(yy)),Y(yy)])}
+      x.beginPath();x.moveTo(0,top);pts.forEach(function(p){x.lineTo(p[0],p[1])});x.lineTo(0,top+mh);x.closePath();x.fillStyle=rgb(col.def,.09);x.fill();
+      x.beginPath();x.moveTo(W,top);pts.forEach(function(p){x.lineTo(p[0],p[1])});x.lineTo(W,top+mh);x.closePath();x.fillStyle=rgb(col.adv,.09);x.fill();
+      x.lineWidth=.7;x.strokeStyle=rgb(col.ink,.16);x.beginPath();
+      mal.forEach(function(m){x.moveTo(X(m.x0),Y(m.y));x.lineTo(X(m.x),Y(m.y))});x.stroke();
+      x.fillStyle=rgb(col.def,.9);ben.forEach(function(m){x.beginPath();x.arc(X(m.x),Y(m.y),2.2,0,6.2832);x.fill()});
+      mal.forEach(function(m){var ev=m.x<line(m.y);x.beginPath();x.arc(X(m.x),Y(m.y),3,0,6.2832);if(ev){x.strokeStyle=rgb(col.ink,.95);x.lineWidth=1.4;x.stroke()}else{x.fillStyle=rgb(col.adv,.95);x.fill()}});
+      x.save();x.shadowColor=rgb(col.acc,.9);x.shadowBlur=14;x.strokeStyle=rgb(col.acc);x.lineWidth=2.5;x.beginPath();
+      pts.forEach(function(p,j){j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1])});x.stroke();x.restore();
+      x.font=FONT;x.fillStyle=rgb(col.ink,.55);x.textAlign="left";x.fillText("benign side",10,top+16);x.textAlign="right";x.fillText("flagged malicious",W-10,top+16);
+      var bins=48,cm=[],cb=[];for(i=0;i<bins;i++){cm.push(0);cb.push(0)}
+      mal.forEach(function(m){cm[Math.min(bins-1,Math.floor(m.x*bins))]++});ben.forEach(function(m){cb[Math.min(bins-1,Math.floor(m.x*bins))]++});
+      var mx=Math.max.apply(null,cm.concat(cb))||1,bh=top-14;
+      [[cb,col.def],[cm,col.adv]].forEach(function(s){x.beginPath();x.moveTo(0,top-4);for(i=0;i<bins;i++)x.lineTo((i+.5)/bins*W,top-4-s[0][i]/mx*bh);x.lineTo(W,top-4);x.closePath();x.fillStyle=rgb(s[1],.55);x.fill()});
+      x.fillStyle=rgb(col.ink,.55);x.textAlign="left";x.fillText("population density ρ(x)",10,12);
+      x.strokeStyle=rgb(col.acc);x.lineWidth=2;x.beginPath();x.moveTo(X(b),0);x.lineTo(X(b),top-2);x.stroke();
+      var sy=H-bot+10,sh=bot-22;x.strokeStyle=rgb(col.ink,.15);x.lineWidth=1;x.beginPath();x.moveTo(8,sy+sh);x.lineTo(W-8,sy+sh);x.stroke();
+      [[0,col.def,"detected"],[1,col.acc,"false alarms"]].forEach(function(s,j){if(hist.length<2)return;
+        x.strokeStyle=rgb(s[1]);x.lineWidth=2;x.beginPath();
+        hist.forEach(function(h,n){var px=8+(W-16)*n/149,py=sy+sh-h[s[0]]*sh;n?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+        x.fillStyle=rgb(s[1]);x.textAlign="left";x.fillText(s[2]+" "+Math.round(hist[hist.length-1][s[0]]*100)+"%",10+j*120,H-4)});
+    }
+    reset();stage(cv,null,function(o){if(!o.W)return;phys();draw(o)});
+    $("#mfgA").addEventListener("input",function(){A=this.value/100});
+    $("#mfgD").addEventListener("input",function(){D=this.value/100});
+    $("#mfgR").addEventListener("click",reset);
+  })();
+
+  /* ===== multi-agent arena ===== */
+  (function(){
+    var cv=$("#mas");if(!cv)return;
+    var NA=16,ag,mode="none",L=2.5,round,rt,fl,parts,hs,ws,info,lay={pos:[],cx:0,cy:0},tt=0,ro=$("#masro");
+    var MODES={none:"allocates by reports",clip:"clips big reports",shrink:"shrinks to median",audit:"audits 25%"};
+    function med(a){var s=a.slice().sort(function(p,q){return p-q}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+    function fq(){return .35+.65*Math.random()}
+    function sum(a){return a.reduce(function(p,q){return p+q},0)}
+    function reset(){ag=[];round=0;rt=9;fl={};parts=[];hs=[];ws=[];info={eff:1,short:0};
+      var set={};while(Object.keys(set).length<3)set[Math.floor(Math.random()*NA)]=1;
+      for(var i=0;i<NA;i++)ag.push({r:2+Math.random()*4,liar:set[i]?1:0,f:fq(),w:3,rep:0,al:0,aud:0,caught:0,flash:0,ct:0,short:0})}
+    function nh(){return ag.filter(function(a){return !a.liar}).length}
+    function report(){var n=nh(),v=n>=13?"Honest agents dominate.":(n<=7?(mode==="none"?"Lying pays, so honesty is collapsing.":"The safeguard is being overwhelmed."):"Liars are spreading.");
+      ro.textContent="Round "+round+": honest "+n+"/16, welfare "+Math.round(info.eff*100)+"%, honest agents short-changed "+Math.round(info.short*100)+"%. "+v}
+    function start(silent){
+      round++;var S=0;ag.forEach(function(a){S+=a.r;a.aud=0;a.caught=0;a.rep=a.liar?a.r*(1+(L-1)*a.f):a.r});
+      var reps=ag.map(function(a){return a.rep}),md=med(reps),use;
+      if(mode==="audit"){ag.forEach(function(a){if(Math.random()<.25){a.aud=1;if(a.liar)a.caught=1}});use=ag.map(function(a){return a.caught?a.r:a.rep})}
+      else if(mode==="clip"){var cap=1.3*md;use=reps.map(function(v){return Math.min(v,cap)})}
+      else if(mode==="shrink")use=reps.map(function(v){return md+(v-md)*.15});
+      else use=reps;
+      var T=sum(use),eff=0,sh=0,h=0;
+      ag.forEach(function(a,k){a.al=S*use[k]/T;var g=Math.min(a.al,a.r);eff+=g;a.w=.7*a.w+.3*(g-(a.caught?4:0));a.short=!a.liar&&a.al<a.r*.92;if(!a.liar){h++;sh+=Math.max(0,1-a.al/a.r)}});
+      info.eff=eff/S;info.short=h?sh/h:0;hs.push(h/NA);ws.push(info.eff);if(hs.length>90){hs.shift();ws.shift()}
+      fl={rep:1};if(!silent)spawnReports();report()}
+    function evolve(){
+      ag.forEach(function(a,i){if(Math.random()<.6){var j=Math.floor(Math.random()*NA),d=ag[j].w-a.w;
+        if(j!==i&&d>.3&&Math.random()<Math.min(1,d/2)&&ag[j].liar!==a.liar){a.liar=ag[j].liar;a.f=fq();a.flash=1}}});
+      if(Math.random()<.2){var h=ag.filter(function(a){return !a.liar});if(h.length){var a=h[Math.floor(Math.random()*h.length)];a.liar=1;a.f=fq();a.flash=1}}}
+    function sp(a,b,d,c,s,k){parts.push({a:a,b:b,t:0,d:d,c:c,s:s,k:k||"",arc:(Math.random()-.5)*70})}
+    function spawnReports(){ag.forEach(function(a,i){sp(lay.pos[i],[lay.cx,lay.cy],.5,a.liar?col.adv:col.def,2+a.rep*.9)})}
+    function spawnAlloc(){
+      var liars=[];ag.forEach(function(a,i){if(a.liar)liars.push(i)});
+      ag.forEach(function(a,i){sp([lay.cx,lay.cy],lay.pos[i],.5,a.liar?col.adv:col.def,2+a.al*.8);
+        if(a.short&&liars.length){var j=liars[Math.floor(Math.random()*liars.length)];sp(lay.pos[i],lay.pos[j],.85,col.adv,3.2,"steal")}
+        if(a.aud){parts.push({a:[lay.cx,lay.cy],b:lay.pos[i],t:0,d:.5,k:"beam"});
+          if(a.caught){a.flash=1;a.ct=1;for(var q=0;q<10;q++){var an=q/10*6.2832;parts.push({a:lay.pos[i],b:[lay.pos[i][0]+Math.cos(an)*34,lay.pos[i][1]+Math.sin(an)*34],t:-.4,d:.6,k:"burst",c:col.ink,s:2.5})}}}})}
+    function step(o){
+      if(!o.W)return;var W=o.W,H=o.H,x=o.x,bot=62,dt=.016,i;tt+=dt;
+      lay.cx=W/2;lay.cy=(H-bot)/2;var R=Math.min(W*.38,(H-bot)*.42),sc=cl(R/115,.55,1);
+      for(i=0;i<NA;i++){var an=i/NA*6.2832-1.5708;lay.pos[i]=[lay.cx+Math.cos(an)*R,lay.cy+Math.sin(an)*R]}
+      rt+=dt;
+      if(rt>=2){rt=0;start(false)}
+      if(rt>=.55&&!fl.al){fl.al=1;spawnAlloc()}
+      if(rt>=1.5&&!fl.ev){fl.ev=1;evolve();report()}
+      parts=parts.filter(function(p){p.t+=dt;return p.t<p.d});
+      x.clearRect(0,0,W,H);
+      x.strokeStyle=rgb(col.ink,.07);x.lineWidth=1;
+      for(i=0;i<NA;i++){x.beginPath();x.moveTo(lay.cx,lay.cy);x.lineTo(lay.pos[i][0],lay.pos[i][1]);x.stroke()}
+      x.beginPath();x.arc(lay.cx,lay.cy,36,0,6.2832);x.fillStyle=rgb(col.surf);x.fill();x.strokeStyle=rgb(col.ink,.5);x.lineWidth=2;x.stroke();
+      x.font=FONT;x.fillStyle=rgb(col.ink,.8);x.textAlign="center";x.fillText("Coordinator",lay.cx,lay.cy+4);
+      x.fillStyle=rgb(col.ink,.5);x.fillText(MODES[mode],lay.cx,lay.cy+52);
+      ag.forEach(function(a,i){var p=lay.pos[i];
+        if(a.short){x.save();x.setLineDash([4,4]);x.lineDashOffset=-tt*20;x.strokeStyle=rgb(col.adv,.9);x.lineWidth=1.5;x.beginPath();x.arc(p[0],p[1],23*sc,0,6.2832);x.stroke();x.restore()}
+        if(a.liar){x.save();x.translate(p[0],p[1]);x.rotate(tt*.8);x.beginPath();for(var k=0;k<16;k++){var rad=(k%2?10:19)*sc,an=k/16*6.2832;x.lineTo(Math.cos(an)*rad,Math.sin(an)*rad)}x.closePath();x.fillStyle=rgb(col.adv,.9);x.fill();x.restore()}
+        else{x.beginPath();x.arc(p[0],p[1],14*sc,0,6.2832);x.fillStyle=rgb(col.def,.2);x.fill();x.strokeStyle=rgb(col.def);x.lineWidth=2;x.stroke();x.beginPath();x.arc(p[0],p[1],3.5*sc,0,6.2832);x.fillStyle=rgb(col.def);x.fill()}
+        if(a.flash>0){x.beginPath();x.arc(p[0],p[1],14+(1-a.flash)*28,0,6.2832);x.strokeStyle=rgb(col.ink,a.flash);x.lineWidth=2;x.stroke();a.flash-=.03}
+        if(a.ct>0){x.fillStyle=rgb(col.ink,a.ct);x.textAlign="center";x.fillText("-4",p[0],p[1]-26-(1-a.ct)*14);a.ct-=.012}});
+      parts.forEach(function(p){
+        if(p.t<0)return;var u=p.t/p.d,e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+        if(p.k==="beam"){x.strokeStyle=rgb(col.ink,.7*(1-u));x.lineWidth=2;x.beginPath();x.moveTo(p.a[0],p.a[1]);x.lineTo(p.a[0]+(p.b[0]-p.a[0])*Math.min(1,u*2),p.a[1]+(p.b[1]-p.a[1])*Math.min(1,u*2));x.stroke();return}
+        var px=p.a[0]+(p.b[0]-p.a[0])*e,py=p.a[1]+(p.b[1]-p.a[1])*e;
+        if(p.k==="steal"){var dx=p.b[0]-p.a[0],dy=p.b[1]-p.a[1],ln=Math.hypot(dx,dy)||1,off=Math.sin(3.1416*u)*p.arc;px+=-dy/ln*off;py+=dx/ln*off}
+        x.beginPath();x.arc(px,py,p.s*(p.k==="burst"?1-u:1),0,6.2832);x.fillStyle=rgb(p.c,p.k==="burst"?1-u:.9);x.fill()});
+      var sy=H-bot+14,sh=bot-30;x.strokeStyle=rgb(col.ink,.15);x.lineWidth=1;x.beginPath();x.moveTo(8,sy+sh);x.lineTo(W-8,sy+sh);x.stroke();
+      [[hs,col.acc,"honest agents"],[ws,col.def,"welfare"]].forEach(function(s,j){var d=s[0];if(d.length<2)return;
+        x.strokeStyle=rgb(s[1]);x.lineWidth=2;x.beginPath();d.forEach(function(v,n){var px=8+(W-16)*n/89,py=sy+sh-v*sh;n?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();
+        x.fillStyle=rgb(s[1]);x.textAlign="left";x.fillText(s[2]+" "+Math.round(d[d.length-1]*100)+"%",10+j*130,H-4)});
+    }
+    reset();stage(cv,null,step);
+    seg("#masMode",function(b){mode=b.dataset.m});
+    $("#masL").addEventListener("input",function(){L=this.value/10});
+    $("#masR").addEventListener("click",reset);
+    $("#masI").addEventListener("click",function(){var h=ag.filter(function(a){return !a.liar}).sort(function(){return Math.random()-.5}).slice(0,3);h.forEach(function(a){a.liar=1;a.f=fq();a.flash=1})});
+    $("#masSk").addEventListener("click",function(){for(var i=0;i<20;i++){start(true);evolve()}start(true);fl={rep:1,al:1,ev:1};rt=0;parts=[]});
+  })();
+
+  /* ===== voice agent bench ===== */
+  (function(){
+    var cv=$("#vb");if(!cv)return;
+    var arch="casc",anon=0,n=1,P,t=-1,play=false,intT=null,stopT=null,last=0,msg="",seedA=[],ro=$("#vbro"),ib=$("#vbInt"),fp=$("#fp"),bars=[],fpa=[],i;
+    for(i=0;i<500;i++)seedA.push(Math.random());
+    for(i=0;i<16;i++){var s=document.createElement("span");fp.appendChild(s);bars.push(s);fpa.push(Math.random())}
+    function fm(v){return Math.round(v).toLocaleString("en-US")+" ms"}
+    function f(n,k){return 1+Math.pow(n/k,1.6)}
+    function planFor(a){var B=[];
+      if(a==="casc"){B.push(["VAD + endpoint",150*f(n,120),0]);if(anon)B.push(["Anonymize",70*f(n,80),2]);B.push(["STT",230*f(n,45),0]);B.push(["LLM",520*f(n,28),0]);B.push(["TTS",200*f(n,40),0])}
+      else{B.push(["Endpoint",100*f(n,120),0]);if(anon)B.push(["Anonymize",70*f(n,80),2]);B.push(["Speech-to-speech model",330*f(n,16),1])}
+      var sm=B.reduce(function(p,q){return p+q[1]},0);return{B:B,sum:sm,U:1000,A:1400,total:2400+sm}}
+    function setFp(){fp.className="fp"+(anon?" mask":"");bars.forEach(function(b,k){b.style.height=(anon?fpa[k]:.3+.7*Math.abs(Math.sin(k*1.7+.4)))*100+"%"});$("#fpt").textContent=anon?"masked":"identifiable"}
+    function idle(){var c=planFor("casc"),s=planFor("s2s");msg="Press Speak. At "+n+" call"+(n>1?"s":"")+": cascaded "+fm(c.sum)+" to first audio, speech-to-speech "+fm(s.sum)+".";ro.textContent=msg}
+    function reset(){play=false;t=-1;intT=null;stopT=null;P=planFor(arch);setFp();idle()}
+    function say(m){if(m!==msg){msg=m;ro.textContent=m}}
+    function step(o){
+      if(!o.W)return;var x=o.x,W=o.W,H=o.H,L0=58,tot=P.total,now=performance.now(),dt=Math.min(64,now-last);last=now;
+      var aS=P.U+P.sum;
+      if(play){t+=dt;
+        if(stopT!==null&&t>=stopT){t=stopT;play=false;say("You cut in at "+fm(intT)+". The agent kept talking for "+fm(stopT-intT)+" ("+(arch==="casc"?"it had to detect speech, cancel TTS and LLM, and flush buffered audio":"full-duplex models react almost at once")+(anon?", plus the anonymizer’s delay":"")+").")}
+        else if(t>=tot){t=tot;play=false;say("Done. First audio arrived "+fm(P.sum)+" after you stopped talking.")}
+        else if(t<P.U)say("You are speaking…");
+        else if(t<aS){var c=P.U,nm="";P.B.forEach(function(b){if(t>=c&&t<c+b[1])nm=b[0];c+=b[1]});say("Waiting on: "+nm+" ("+fm(t-P.U)+" of silence so far)")}
+        else say("Agent speaking. Press Interrupt to cut in.")}
+      ib.disabled=!(play&&t>=aS&&intT===null);
+      function X(ms){return L0+(W-L0-8)*ms/tot}
+      x.clearRect(0,0,W,H);var ly=[H*.17,H*.5,H*.83],lh=H*.2;
+      x.font=FONT;x.textAlign="left";x.fillStyle=rgb(col.ink,.6);["You","Pipeline","Agent"].forEach(function(s,k){x.fillText(s,6,ly[k]+4)});
+      for(var ms=0;ms<=tot;ms+=500){x.strokeStyle=rgb(col.ink,.08);x.lineWidth=1;x.beginPath();x.moveTo(X(ms),8);x.lineTo(X(ms),H-18);x.stroke();x.fillStyle=rgb(col.ink,.45);x.textAlign="center";x.fillText((ms/1000).toFixed(1)+"s",X(ms),H-5)}
+      var nb=Math.floor((X(P.U)-X(0))/5),k;
+      for(k=0;k<nb;k++){var tm=P.U*k/nb,ht=(seedA[k%500]*.6+.4)*Math.sin(3.1416*k/nb)*lh;x.fillStyle=rgb(col.acc,t>=tm?.95:.28);x.fillRect(X(0)+k*5,ly[0]-ht/2,3,Math.max(2,ht))}
+      var cx=P.U;
+      P.B.forEach(function(b){var x0=X(cx),w=X(cx+b[1])-x0,c=b[2]===1?col.def:(b[2]===2?col.adv:col.acc),p=cl((t-cx)/b[1],0,1);
+        rr(x,x0,ly[1]-lh/2,w-2,lh,6);x.fillStyle=rgb(c,.15);x.fill();
+        if(p>0){x.save();rr(x,x0,ly[1]-lh/2,w-2,lh,6);x.clip();x.fillStyle=rgb(c,.85);x.fillRect(x0,ly[1]-lh/2,(w-2)*p,lh);x.restore()}
+        rr(x,x0,ly[1]-lh/2,w-2,lh,6);x.strokeStyle=rgb(c,.8);x.lineWidth=1.2;x.stroke();
+        x.textAlign="center";x.fillStyle=rgb(col.ink,.95);if(w>64)x.fillText(b[0],x0+w/2,ly[1]-2);if(w>46)x.fillText(Math.round(b[1])+"",x0+w/2,ly[1]+11);cx+=b[1]});
+      var nA=Math.floor((X(aS+P.A)-X(aS))/5),endT=stopT!==null?stopT:aS+P.A;
+      for(k=0;k<nA;k++){var tm2=P.A*k/nA+aS,h2=(seedA[(k+120)%500]*.6+.4)*Math.sin(3.1416*k/nA)*lh,lit=t>=tm2&&tm2<=endT;x.fillStyle=rgb(col.def,lit?.95:(tm2>endT&&stopT!==null?.1:.28));x.fillRect(X(aS)+k*5,ly[2]-h2/2,3,Math.max(2,h2))}
+      x.strokeStyle=rgb(col.ink,.8);x.lineWidth=1.5;var by=ly[1]-lh/2-8;x.beginPath();x.moveTo(X(P.U),by);x.lineTo(X(aS),by);x.moveTo(X(P.U),by-4);x.lineTo(X(P.U),by+4);x.moveTo(X(aS),by-4);x.lineTo(X(aS),by+4);x.stroke();
+      x.fillStyle=rgb(col.ink,.9);x.textAlign="center";x.fillText("first audio after "+fm(P.sum),(X(P.U)+X(aS))/2,by-6);
+      if(intT!==null){x.setLineDash([4,4]);x.strokeStyle=rgb(col.adv);x.lineWidth=2;x.beginPath();x.moveTo(X(intT),8);x.lineTo(X(intT),H-18);x.stroke();x.setLineDash([]);
+        x.fillStyle=rgb(col.adv);x.fillRect(X(intT),ly[2]-lh/2-8,X(stopT)-X(intT),4);x.textAlign="left";x.fillText("talk-over "+fm(stopT-intT),X(intT)+4,ly[2]-lh/2-12)}
+      if(t>=0){x.strokeStyle=rgb(col.ink,.9);x.lineWidth=2;x.beginPath();x.moveTo(X(t),6);x.lineTo(X(t),H-18);x.stroke()}
+    }
+    reset();stage(cv,null,step);
+    seg("#vbArch",function(b){arch=b.dataset.a;reset()});
+    $("#vbAnon").addEventListener("click",function(){anon=anon?0:1;this.setAttribute("aria-pressed",String(!!anon));fpa=fpa.map(Math.random);reset()});
+    $("#vbN").addEventListener("input",function(){n=+this.value;$("#vbNv").textContent=n;reset()});
+    $("#vbSpeak").addEventListener("click",function(){P=planFor(arch);t=0;play=true;intT=null;stopT=null;last=performance.now();if(anon){fpa=fpa.map(Math.random);setFp()}});
+    ib.addEventListener("click",function(){if(!play)return;intT=t;stopT=Math.min(P.total,t+(arch==="casc"?370:80)+(anon?70:0))});
+  })();
+
+  /* ===== CNN lab ===== */
+  (function(){
+    var ci=$("#cnnIn");if(!ci)return;
+    var co=$("#cnnOut"),cx=ci.getContext("2d"),ox=co.getContext("2d"),S=64,I=new Float32Array(S*S),img=cx.createImageData(S,S),sd=5,sk=0,stride=1,wx=32,wy=32,manual=-1e5,dirty=1,vis=false,oimg,omap,oN,ovmax=1;
+    function rnd(){sd=(sd*16807)%2147483647;return sd/2147483647}
+    var sp=[];for(var q=0;q<7;q++)sp.push([(rnd()-.5)*1.1,(rnd()-.5)*.5,.07+rnd()*.05]);
+    for(var y=0;y<S;y++)for(var x=0;x<S;x++){
+      var u=(x-31.5)/32,v=(y-31.5)/32,uu=u*Math.cos(.55)+v*Math.sin(.55),vv=-u*Math.sin(.55)+v*Math.cos(.55),w=.42*(1-Math.pow(uu/.9,2)),val=.05,a=0;
+      if(Math.abs(uu)<.9&&Math.abs(vv)<w){val=.55+.12*(1-Math.abs(vv)/w);if(Math.abs(vv)<.022)val=.86;else{var ph=uu*7-Math.abs(vv)*4.5;if(ph-Math.floor(ph)<.07)val=.72}
+        sp.forEach(function(s){var d=Math.hypot(uu-s[0],vv-s[1]);if(d<s[2]){var m=1-d/s[2];a=Math.max(a,Math.min(1,m*2))}});val=val*(1-a)+.12*a}
+      val=cl(val+(rnd()-.5)*.04,0,1);I[y*S+x]=val;var o=(y*S+x)*4,g=val;
+      img.data[o]=18+g*60+a*60;img.data[o+1]=26+g*170-a*60;img.data[o+2]=24+g*60;img.data[o+3]=255}
+    var KS=[["Vertical edges",[-1,0,1,-2,0,2,-1,0,1]],["Horizontal edges",[-1,-2,-1,0,0,0,1,2,1]],["Blur",[1,1,1,1,1,1,1,1,1].map(function(v){return v/9})],["Dark-spot finder",[1,1,1,1,-8,1,1,1,1]]];
+    var kb=$("#cnnK"),pg=$("#cpatch"),kg=$("#ckern"),pc=[],kc=[];
+    KS.forEach(function(k,i){var b=document.createElement("button");b.type="button";b.textContent=k[0];b.setAttribute("aria-pressed",String(i===0));b.addEventListener("click",function(){sk=i;$$("#cnnK button").forEach(function(o,j){o.setAttribute("aria-pressed",String(j===i))});build();dirty=1});kb.appendChild(b)});
+    for(var z=0;z<9;z++){var a1=document.createElement("span"),a2=document.createElement("span");pg.appendChild(a1);kg.appendChild(a2);pc.push(a1);kc.push(a2)}
+    function conv(px,py){var s=0,k=KS[sk][1];for(var j=0;j<9;j++)s+=k[j]*I[(py+Math.floor(j/3)-1)*S+px+j%3-1];return s}
+    function build(){var k=KS[sk][1];oN=Math.floor((S-3)/stride)+1;omap=new Float32Array(oN*oN);ovmax=1e-6;
+      for(var j=0;j<oN;j++)for(var i=0;i<oN;i++){var v=Math.max(0,conv(1+i*stride,1+j*stride));omap[j*oN+i]=v;if(v>ovmax)ovmax=v}
+      co.width=oN;co.height=oN;oimg=ox.createImageData(oN,oN);
+      for(j=0;j<oN*oN;j++){var t=Math.pow(omap[j]/ovmax,.8),o=j*4;oimg.data[o]=col.bg[0]+(col.acc[0]-col.bg[0])*t;oimg.data[o+1]=col.bg[1]+(col.acc[1]-col.bg[1])*t;oimg.data[o+2]=col.bg[2]+(col.acc[2]-col.bg[2])*t;oimg.data[o+3]=255}
+      kc.forEach(function(c,j){c.textContent=(Math.round(k[j]*100)/100)+"";c.style.color=rgb(k[j]<0?col.adv:col.def)});
+      var m1=62*62*9,m2=31*31*9;$("#cnnro").textContent="One 3×3 filter on this 64×64 image: "+m1.toLocaleString("en-US")+" multiply-accumulates at stride 1, "+m2.toLocaleString("en-US")+" at stride 2 ("+(stride===2?"you are here, ":"")+"4× fewer). My full CNN totals 24.2K parameters and 11.21M MACs per image."}
+    function draw(){
+      cx.putImageData(img,0,0);cx.strokeStyle=rgb(col.ink,.95);cx.lineWidth=1;cx.strokeRect(wx-1,wy-1,3,3);
+      ox.putImageData(oimg,0,0);var px=Math.min(oN-1,Math.floor((wx-1)/stride)),py=Math.min(oN-1,Math.floor((wy-1)/stride));ox.strokeStyle=rgb(col.ink,.95);ox.lineWidth=1;ox.strokeRect(px,py,1,1);
+      var k=KS[sk][1],tot=0;for(var j=0;j<9;j++){var iv=I[(wy+Math.floor(j/3)-1)*S+wx+j%3-1];tot+=k[j]*iv;pc[j].textContent=iv.toFixed(2);pc[j].style.background=rgb(col.ink,iv*.35)}
+      $("#cres").textContent=(tot>0?"+":"")+tot.toFixed(2)+(tot<0?" → ReLU 0":"")}
+    function loop(now){if(!vis)return;
+      if(now-manual>2500){var t=now/1000,nx=32+Math.round(26*Math.sin(t*.7)),ny=32+Math.round(26*Math.sin(t*.53+1));if(nx!==wx||ny!==wy){wx=nx;wy=ny;dirty=1}}
+      if(dirty){draw();dirty=0}requestAnimationFrame(loop)}
+    new IntersectionObserver(function(es){vis=es[0].isIntersecting;if(vis)requestAnimationFrame(loop)}).observe(ci);
+    function mv(e){var r=ci.getBoundingClientRect();wx=cl(Math.round((e.clientX-r.left)/r.width*S-.5),1,S-2);wy=cl(Math.round((e.clientY-r.top)/r.height*S-.5),1,S-2);manual=performance.now();dirty=1}
+    ci.addEventListener("pointermove",mv);ci.addEventListener("pointerdown",mv);
+    seg("#cnnS",function(b){stride=+b.dataset.s;build();dirty=1});
+    hooks.push(function(){build();dirty=1});build();draw();
+  })();
+
+  /* ===== rolling validation strip ===== */
+  (function(){var r=$("#roll");if(!r)return;var bl=[],s=3;for(var i=0;i<12;i++){var e=document.createElement("i");r.appendChild(e);bl.push(e)}
+    function set(){bl.forEach(function(e,i){e.className=i<s?"tr":(i===s?"te":"")});s=s>=11?3:s+1}set();if(!reduce)setInterval(set,1000)})();
+
+
+  /* ===== race forecast lab ===== */
+  (function(){
+    var cv=$("#rf");if(!cv)return;
+    var NC=10,LAPS=56,HZ=10,RUNS=300,ro=$("#rfro"),sel=$("#rfC"),sl=$("#rfL");
+    function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+    function gauss(r){var u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v)}
+    var r=rng(2026),car=[],T=[],age=[],pitted=[],P=[],i,l;
+    for(i=0;i<NC;i++)car.push({b:90+r()*1.1,dg:.035+r()*.05,pit:17+Math.floor(r()*12)});
+    for(i=0;i<NC;i++){T.push([i*.55]);age.push([0]);pitted.push([0])}
+    for(l=1;l<=LAPS;l++)for(i=0;i<NC;i++){var c=car[i],pp=pitted[i][l-1],ag=age[i][l-1];
+      var pit=!pp&&l===c.pit;var t=c.b+c.dg*ag+.22*gauss(r)+(pit?21:0);
+      T[i].push(T[i][l-1]+t);pitted[i].push(pp||pit?1:0);age[i].push(pit?0:ag+1)}
+    for(l=0;l<=LAPS;l++){var o=[];for(i=0;i<NC;i++)o.push(i);o.sort(function(a,b){return T[a][l]-T[b][l]});P.push(new Array(NC));o.forEach(function(ci,k){P[l][ci]=k})}
+    var cache={};
+    function forecast(L){if(cache[L])return cache[L];var rn=rng(L*97+5),pr=[];
+      for(i=0;i<NC;i++){pr.push(new Array(NC).fill(0))}
+      for(var s=0;s<RUNS;s++){var t=[],ag=[],pt=[],bb=[];
+        for(i=0;i<NC;i++){t.push(T[i][L]);ag.push(age[i][L]);pt.push(pitted[i][L]);bb.push(car[i].b+.12*gauss(rn))}
+        for(var k=1;k<=HZ;k++)for(i=0;i<NC;i++){var lap=L+k,pit=!pt[i]&&lap>=17&&rn()<.2;
+          t[i]+=bb[i]+(car[i].dg*(.9+.2*rn()))*ag[i]+.22*gauss(rn)+(pit?21:0);if(pit){pt[i]=1;ag[i]=0}else ag[i]++}
+        for(i=0;i<NC;i++){var rk=0;for(var j=0;j<NC;j++)if(t[j]<t[i])rk++;pr[i][rk]++}}
+      for(i=0;i<NC;i++)for(var q=0;q<NC;q++)pr[i][q]/=RUNS;
+      return cache[L]=pr}
+    var hit=0,ll=0,n=0;
+    for(l=5;l<=LAPS-HZ;l++){var f=forecast(l);for(i=0;i<NC;i++){var a=P[l+HZ][i],bi=0;for(var q=1;q<NC;q++)if(f[i][q]>f[i][bi])bi=q;if(bi===a)hit++;ll-=Math.log(Math.max(f[i][a],.005));n++}}
+    var ACC=hit/n,LL=ll/n;
+    var sc=document.createElement("div");
+    for(i=0;i<NC;i++){var op=document.createElement("option");op.value=i;op.textContent="Car "+(i+1)+" (starts P"+(i+1)+")";sel.appendChild(op)}
+    var L=20,ci=0,bm=2;for(i=0;i<NC;i++){var fm=Math.max.apply(null,forecast(20)[i]);if(fm<bm){bm=fm;ci=i}}sel.value=ci;
+    var rev=false,play=false,pt0=0;
+    function upd(){sl.value=L;$("#rfLv").textContent=L;
+      var f=forecast(L)[ci],bi=0;for(var q=1;q<NC;q++)if(f[q]>f[bi])bi=q;var a=P[L+HZ][ci];
+      ro.textContent="Lap "+L+": car "+(ci+1)+" is P"+(P[L][ci]+1)+". Forecast for lap "+(L+HZ)+": most likely P"+(bi+1)+" ("+Math.round(f[bi]*100)+"%)."+(rev?" Actual: P"+(a+1)+(a===bi?", a hit.":", a miss.")+" Log loss of this call: "+(-Math.log(Math.max(f[a],.005))).toFixed(2)+".":" Press Reveal to see what happened.")+" Over every lap and car in this race the model scores "+(ACC*100).toFixed(0)+"% top-1 and "+LL.toFixed(2)+" log loss.";
+      step(o)}
+    function step(o){if(!o||!o.W)return;var x=o.x,W=o.W,H=o.H,pad=26,top=10,ch=H*.52,f=forecast(L)[ci],a=P[L+HZ][ci];
+      function X(k){return pad+(W-pad-8)*k/LAPS}function Y(p){return top+8+(ch-16)*p/(NC-1)}
+      x.clearRect(0,0,W,H);
+      x.fillStyle=rgb(col.acc,.08);x.fillRect(X(L),top,X(L+HZ)-X(L),ch);
+      x.font=FONT;x.textAlign="right";x.fillStyle=rgb(col.ink,.5);for(var p=0;p<NC;p+=3)x.fillText("P"+(p+1),pad-6,Y(p)+4);
+      x.textAlign="center";x.fillText("forecast window",X(L+HZ/2),top+ch+13);
+      for(i=0;i<NC;i++){if(i===ci)continue;x.strokeStyle=rgb(col.ink,.22);x.lineWidth=1;x.beginPath();for(var k=0;k<=(rev?LAPS:L);k++){k?x.lineTo(X(k),Y(P[k][i])):x.moveTo(X(k),Y(P[k][i]))}x.stroke()}
+      x.strokeStyle=rgb(col.acc);x.lineWidth=2.6;x.beginPath();for(k=0;k<=(rev?L+HZ:L);k++){k?x.lineTo(X(k),Y(P[k][ci])):x.moveTo(X(k),Y(P[k][ci]))}x.stroke();
+      x.fillStyle=rgb(col.acc);x.beginPath();x.arc(X(L),Y(P[L][ci]),5,0,6.2832);x.fill();
+      x.strokeStyle=rgb(col.ink,.6);x.lineWidth=1;x.beginPath();x.moveTo(X(L),top);x.lineTo(X(L),top+ch);x.stroke();
+      if(rev){x.fillStyle=rgb(col.adv);x.beginPath();x.arc(X(L+HZ),Y(a),5.5,0,6.2832);x.fill()}
+      var by=top+ch+48,bh=H-by-48,bw=(W-pad-8)/NC,mx=Math.max.apply(null,f)||1;
+      x.fillStyle=rgb(col.ink,.6);x.textAlign="left";x.fillText("P(position at lap "+(L+HZ)+")",pad,by-20);
+      for(var q=0;q<NC;q++){var h=f[q]/mx*bh*.88,bx=pad+q*bw+3;x.fillStyle=rgb(col.acc,q===a&&rev?.95:.55);x.fillRect(bx,by+bh-h,bw-6,h);
+        if(rev&&q===a){x.strokeStyle=rgb(col.adv);x.lineWidth=2.5;x.strokeRect(bx-1,by-2,bw-4,bh+4)}
+        x.fillStyle=rgb(col.ink,.75);x.textAlign="center";if(f[q]>.02)x.fillText(Math.round(f[q]*100)+"%",bx+(bw-6)/2,by+bh-h-4);
+        x.fillStyle=rgb(col.ink,.5);x.fillText("P"+(q+1),bx+(bw-6)/2,by+bh+14)}
+      x.fillStyle=rgb(col.ink,.55);x.textAlign="left";x.fillText(rev?"coral = what actually happened":"outcome hidden until you reveal it",pad,H-4)}
+    var o=stage(cv,null,function(o){if(play&&!reduce){var now=performance.now();if(now-pt0>420){pt0=now;L++;if(L>LAPS-HZ-0){L=5}if(L>LAPS-HZ)L=5;upd();return}}step(o)});
+    sl.max=LAPS-HZ;
+    sl.addEventListener("input",function(){L=+this.value;upd()});
+    sel.addEventListener("change",function(){ci=+this.value;upd()});
+    $("#rfR").addEventListener("click",function(){rev=!rev;this.setAttribute("aria-pressed",String(rev));this.textContent=rev?"Hide outcome":"Reveal what happened";upd()});
+    $("#rfP").addEventListener("click",function(){play=!play;this.textContent=play?"Pause":"Play race";if(play&&L>=LAPS-HZ)L=5;upd()});
+    upd();
+  })();
+
+  /* ===== trading sandbox ===== */
+  (function(){
+    var cv=$("#tr");if(!cv)return;
+    var NS=420,seeds=[1337],cur=0,fa=10,sl=40,fee=10,m0,mc,ro=$("#trro");
+    function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+    function market(seed){var r=rng(seed),p=[100],reg=0,dr=[.0014,-.0012,.0001];
+      for(var i=1;i<NS;i++){if(r()<.025)reg=Math.floor(r()*3);var u=r()||1e-9,v=r(),g=Math.sqrt(-2*Math.log(u))*Math.cos(6.2832*v);p.push(p[i-1]*Math.exp(dr[reg]-.000072+.012*g))}return p}
+    function sma(p,k){var o=[],s=0;for(var i=0;i<p.length;i++){s+=p[i];if(i>=k)s-=p[i-k];o.push(i>=k-1?s/k:null)}return o}
+    function bt(p,f,s,fe){var F=sma(p,f),S=sma(p,s),pos=[0],eq=[1],pe=0,e=1,pk=1,dd=0,tr=0;
+      for(var i=1;i<p.length;i++){var sg=(F[i-1]!==null&&S[i-1]!==null&&F[i-1]>S[i-1])?1:0,c=sg!==pe?fe/10000:0;if(sg&&!pe)tr++;e*=1+sg*(p[i]/p[i-1]-1)-c;pe=sg;pos.push(sg);eq.push(e);pk=Math.max(pk,e);dd=Math.max(dd,1-e/pk)}
+      return{F:F,S:S,pos:pos,eq:eq,ret:e-1,dd:dd,tr:tr,bh:p[p.length-1]/p[0]-1}}
+    function pc(v){return(v>=0?"+":"")+(v*100).toFixed(1)+"%"}
+    function table(a,b){var h="<table class=\"tbl\"><tr><th></th><th>Bot</th><th>Buy &amp; hold</th><th>Max drawdown</th><th>Trades</th></tr>";
+      function row(n,r){return"<tr><td>"+n+"</td><td>"+pc(r.ret)+"</td><td>"+pc(r.bh)+"</td><td>-"+(r.dd*100).toFixed(0)+"%</td><td>"+r.tr+"</td></tr>"}
+      h+=row("Market 1 (tuned here)",a);if(cur>0)h+=row("Market "+(cur+1)+" (fresh)",b);$("#trTbl").innerHTML=h+"</table>"}
+    var R0,R1;
+    function calc(){mc=market(seeds[cur]);R0=bt(m0,fa,sl,fee);R1=cur>0?bt(mc,fa,sl,fee):R0;table(R0,R1);
+      ro.textContent=cur>0?"Tuned on market 1 the bot made "+pc(R0.ret)+". On a fresh market with the same settings it made "+pc(R1.ret)+". "+(R1.ret<R0.ret?"Settings tuned in-sample usually decay on new data.":"It held up this time, but one market proves little. Try a few more."):"Adjust the settings, or brute-force the best ones, then press New market."}
+    function sync(){$("#trF").value=fa;$("#trS").value=sl;$("#trFv").textContent=fa;$("#trSv").textContent=sl;$("#trCv").textContent=fee;calc()}
+    function step(o){
+      if(!o.W||!mc)return;var x=o.x,W=o.W,H=o.H,pad=8,th=H*.6,R=R1,N=mc.length;
+      function X(i){return pad+(W-2*pad)*i/(N-1)}
+      x.clearRect(0,0,W,H);
+      var all=mc.concat(R.F.filter(function(v){return v!==null}),R.S.filter(function(v){return v!==null})),lo=Math.min.apply(null,all),hi=Math.max.apply(null,all);
+      function Y(v){return 12+(th-24)*(1-(v-lo)/(hi-lo||1))}
+      x.fillStyle=rgb(col.def,.1);for(var i=1;i<N;i++)if(R.pos[i])x.fillRect(X(i-1),0,X(i)-X(i-1)+.5,th);
+      function ln(arr,c,w){x.strokeStyle=c;x.lineWidth=w;x.beginPath();var st=false;arr.forEach(function(v,i){if(v===null)return;st?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v));st=true});x.stroke()}
+      ln(mc,rgb(col.ink,.85),1.5);ln(R.F,rgb(col.acc),1.4);ln(R.S,rgb(col.adv),1.4);
+      for(i=1;i<N;i++){if(R.pos[i]!==R.pos[i-1]){var up=R.pos[i];x.fillStyle=rgb(up?col.def:col.adv);x.beginPath();var px=X(i),py=Y(mc[i])+(up?10:-10);x.moveTo(px,py+(up?-6:6));x.lineTo(px-5,py+(up?4:-4));x.lineTo(px+5,py+(up?4:-4));x.closePath();x.fill()}}
+      x.font=FONT;x.textAlign="left";x.fillStyle=rgb(col.ink,.6);x.fillText("price",pad+2,12);x.fillStyle=rgb(col.acc);x.fillText("fast MA",pad+50,12);x.fillStyle=rgb(col.adv);x.fillText("slow MA",pad+110,12);
+      var bh=mc.map(function(v){return v/mc[0]}),e2=R.eq.concat(bh),elo=Math.min.apply(null,e2),ehi=Math.max.apply(null,e2),ey0=th+14,eh=H-th-30;
+      function EY(v){return ey0+eh*(1-(v-elo)/(ehi-elo||1))}
+      x.strokeStyle=rgb(col.ink,.12);x.beginPath();x.moveTo(pad,EY(1));x.lineTo(W-pad,EY(1));x.stroke();
+      x.setLineDash([4,4]);x.strokeStyle=rgb(col.ink,.55);x.lineWidth=1.4;x.beginPath();bh.forEach(function(v,i){i?x.lineTo(X(i),EY(v)):x.moveTo(X(i),EY(v))});x.stroke();x.setLineDash([]);
+      x.strokeStyle=rgb(col.acc);x.lineWidth=2.2;x.beginPath();R.eq.forEach(function(v,i){i?x.lineTo(X(i),EY(v)):x.moveTo(X(i),EY(v))});x.stroke();
+      x.fillStyle=rgb(col.acc);x.fillText("bot equity "+pc(R.ret),pad+2,H-4);x.fillStyle=rgb(col.ink,.6);x.fillText("buy & hold "+pc(R.bh),pad+140,H-4)}
+    m0=market(seeds[0]);calc();stage(cv,null,step);
+    function setF(){fa=+$("#trF").value;sl=+$("#trS").value;if(sl<fa+3){sl=fa+3;}fee=+$("#trC").value;sync()}
+    ["trF","trS","trC"].forEach(function(id){$("#"+id).addEventListener("input",setF)});
+    $("#trT").addEventListener("click",function(){var best=-9,bf=fa,bs=sl;for(var f=3;f<=40;f++)for(var s=f+3;s<=120;s++){var r=bt(m0,f,s,fee).ret;if(r>best){best=r;bf=f;bs=s}}fa=bf;sl=bs;sync()});
+    $("#trN").addEventListener("click",function(){cur++;seeds[cur]=1000+cur*7919;calc()});
+    $("#trB").addEventListener("click",function(){cur=0;calc()});
+    hooks.push(function(){});
+  })();
+
+  /* ===== poker equity ===== */
+  (function(){
+    var hb=$("#pkHero");if(!hb)return;
+    var RK="23456789TJQKA",SU=["♠","♥","♦","♣"],NM=["High card","Pair","Two pair","Three of a kind","Straight","Flush","Full house","Four of a kind","Straight flush"],deck,hole,board,opp=2,bet=50,sim=null,CB={},CNT=new Int8Array(13),TB=[0,0,0,0,0];
+    [5,6,7].forEach(function(n){var out=[];(function rec(st,cur){if(cur.length===5){out.push(cur.slice());return}for(var i=st;i<n;i++){cur.push(i);rec(i+1,cur);cur.pop()}})(0,[]);CB[n]=out});
+    function rank5(a,b,c,d,e){
+      var r0=a>>2,r1=b>>2,r2=c>>2,r3=d>>2,r4=e>>2,n=0,mc=0,r,cn;
+      CNT[r0]++;CNT[r1]++;CNT[r2]++;CNT[r3]++;CNT[r4]++;TB[0]=TB[1]=TB[2]=TB[3]=TB[4]=0;
+      var fl=((a&3)===(b&3)&&(b&3)===(c&3)&&(c&3)===(d&3)&&(d&3)===(e&3));
+      for(cn=4;cn>=1;cn--)for(r=12;r>=0;r--)if(CNT[r]===cn){TB[n++]=r;if(cn>mc)mc=cn}
+      CNT[r0]=0;CNT[r1]=0;CNT[r2]=0;CNT[r3]=0;CNT[r4]=0;
+      var cat,t0=TB[0],t1=TB[1],t2=TB[2],t3=TB[3],t4=TB[4];
+      if(n===5){var st=(t0-t4===4)||(t0===12&&t1===3&&t4===0);
+        if(st){var hi=(t0===12&&t1===3)?3:t0;cat=fl?8:4;t0=hi;t1=t2=t3=t4=0}else cat=fl?5:0}
+      else if(n===2)cat=mc===4?7:6;else if(n===3)cat=mc===3?3:2;else cat=1;
+      return cat*759375+t0*50625+t1*3375+t2*225+t3*15+t4}
+    function bestN(c){var m=0,cb=CB[c.length];for(var i=0;i<cb.length;i++){var k=cb[i],s=rank5(c[k[0]],c[k[1]],c[k[2]],c[k[3]],c[k[4]]);if(s>m)m=s}return m}
+    function shuffle(){var d=[];for(var i=0;i<52;i++)d.push(i);for(i=51;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=d[i];d[i]=d[j];d[j]=t}return d}
+    function cardEl(c){var d=document.createElement("div");d.className="pc"+(((c&3)===1||(c&3)===2)?" red":"");var r=RK[c>>2];d.innerHTML=(r==="T"?"10":r)+"<small>"+SU[c&3]+"</small>";return d}
+    function render(){hb.innerHTML="";hole.forEach(function(c){hb.appendChild(cardEl(c))});var bd=$("#pkBoard");bd.innerHTML="";
+      for(var i=0;i<5;i++){if(board[i]!==undefined)bd.appendChild(cardEl(board[i]));else{var e=document.createElement("div");e.className="pc empty";bd.appendChild(e)}}
+      $("#pkFlop").disabled=board.length!==0;$("#pkTurn").disabled=board.length!==3;$("#pkRiver").disabled=board.length!==4;
+      var h;if(board.length>=3)h="You have: "+NM[Math.floor(bestN(hole.concat(board))/759375)];else{var a=hole[0]>>2,b=hole[1]>>2,hi=Math.max(a,b),lo=Math.min(a,b);h=a===b?"Pocket "+RK[a]+"s":(((hole[0]&3)===(hole[1]&3))?"Suited ":"Offsuit ")+RK[hi]+"-"+RK[lo]}
+      $("#pkHand").textContent=h}
+    function startSim(){var used={};hole.concat(board).forEach(function(c){used[c]=1});var rest=[];for(var c=0;c<52;c++)if(!used[c])rest.push(c);sim={rest:rest,n:0,total:5000,eq:0,est:[],run:true}}
+    function verdict(){if(!sim||!sim.n)return;var eq=sim.eq/sim.n,ci=1.96*Math.sqrt(Math.max(eq*(1-eq),.0001)/sim.n),x=bet/100,req=x/(1+x);
+      $("#pkReq").style.left=req*100+"%";
+      $("#pkV").textContent="Calling a bet of "+bet+"% of the pot needs "+Math.round(req*100)+"% equity to break even. "+(Math.abs(eq-req)<ci?"You have "+(eq*100).toFixed(1)+"%: too close to call within the noise.":(eq>req?"You have "+(eq*100).toFixed(1)+"%: a +EV call.":"You have "+(eq*100).toFixed(1)+"%: a −EV call, so fold."))}
+    function chunk(){var S=sim;if(!S||!S.run)return;var nb=5-board.length,k=nb+2*opp,L=S.rest.length,rest=S.rest;
+      for(var z=0;z<300&&S.n<S.total;z++){
+        for(var i=0;i<k;i++){var j=i+Math.floor(Math.random()*(L-i)),t=rest[i];rest[i]=rest[j];rest[j]=t}
+        var bd=board.slice();for(i=0;i<nb;i++)bd.push(rest[i]);
+        var hs=bestN(hole.concat(bd)),mo=-1,tc=0;
+        for(var o=0;o<opp;o++){var sc=bestN([rest[nb+2*o],rest[nb+2*o+1]].concat(bd));if(sc>mo){mo=sc;tc=1}else if(sc===mo)tc++}
+        if(hs>mo)S.eq+=1;else if(hs===mo)S.eq+=1/(tc+1);
+        S.n++;if(S.n%100===0)S.est.push(S.eq/S.n)}
+      if(S.n>=S.total)S.run=false;
+      var eq=S.eq/S.n,ci=1.96*Math.sqrt(Math.max(eq*(1-eq),.0001)/S.n);
+      $("#pkEq").textContent=(eq*100).toFixed(1)+"%";$("#pkCi").textContent="± "+(ci*100).toFixed(1)+"% (95%) after "+S.n.toLocaleString("en-US")+" simulated hands";$("#pkFill").style.width=eq*100+"%";verdict()}
+    function conv(o){
+      if(!o.W)return;chunk();var x=o.x,W=o.W,H=o.H;x.clearRect(0,0,W,H);
+      x.strokeStyle=rgb(col.ink,.12);x.lineWidth=1;[0,.5,1].forEach(function(v){x.beginPath();x.moveTo(0,H-4-v*(H-8));x.lineTo(W,H-4-v*(H-8));x.stroke()});
+      if(!sim||sim.est.length<2)return;var n=sim.est.length;
+      function X(i){return W*i/49}function Y(v){return H-4-v*(H-8)}
+      x.beginPath();sim.est.forEach(function(p,i){var c=1.96*Math.sqrt(Math.max(p*(1-p),.0001)/((i+1)*100));i?x.lineTo(X(i),Y(Math.min(1,p+c))):x.moveTo(X(i),Y(Math.min(1,p+c)))});
+      for(var i=n-1;i>=0;i--){var p=sim.est[i],c=1.96*Math.sqrt(Math.max(p*(1-p),.0001)/((i+1)*100));x.lineTo(X(i),Y(Math.max(0,p-c)))}
+      x.closePath();x.fillStyle=rgb(col.def,.2);x.fill();
+      x.strokeStyle=rgb(col.def);x.lineWidth=2;x.beginPath();sim.est.forEach(function(p,i){i?x.lineTo(X(i),Y(p)):x.moveTo(X(i),Y(p))});x.stroke()}
+    function newHand(){deck=shuffle();hole=[deck.pop(),deck.pop()];board=[];render();startSim()}
+    function deal(n){for(var i=0;i<n;i++)board.push(deck.pop());render();startSim()}
+    $("#pkNew").addEventListener("click",newHand);
+    $("#pkFlop").addEventListener("click",function(){deal(3)});$("#pkTurn").addEventListener("click",function(){deal(1)});$("#pkRiver").addEventListener("click",function(){deal(1)});
+    seg("#pkOpp",function(b){opp=+b.dataset.n;startSim()});
+    $("#pkBet").addEventListener("input",function(){bet=+this.value;$("#pkBetv").textContent=bet+"%";verdict()});
+    newHand();stage($("#pkc"),null,conv);
+  })();
+
+})();
+</script>
+</body>
+</html>
